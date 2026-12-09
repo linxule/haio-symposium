@@ -8,7 +8,7 @@ We rebuilt the archive from the organizer's Canva PDF and supplied artwork. It k
 
 ## Run locally
 
-Requires Node.js 20 or newer. There are no third-party build dependencies, browser scripts, analytics, cookies, forms or databases.
+The static build alone works on Node.js 20 or newer. To install the deployment tools, use a Node version supported by `package.json`. There are no third-party site-build dependencies, browser scripts, analytics, cookies, forms or databases.
 
 ```sh
 npm run build
@@ -30,7 +30,7 @@ Open <http://127.0.0.1:4173>. Rebuild and refresh after edits; the preview serve
 | `content/assets.json` | Image provenance |
 | `scripts/build.mjs` | Static build and local font handling |
 | `scripts/publish-text.mjs` | Generated crawler policy, text, JSON and sitemap |
-| `wrangler.jsonc` | Cloudflare static hosting configuration |
+| `cloudflare.config.ts` | Cloudflare static hosting configuration |
 
 `dist/` is the generated website and is excluded from Git. Keep historical event facts intact; do not silently update a speaker's 2024 affiliation to their current one.
 
@@ -62,10 +62,11 @@ Original repository code and documentation are MIT licensed; see [LICENSE](LICEN
 
 The website is served by Cloudflare Workers Static Assets as `haio-symposium`. There is no application Worker, database or runtime API. The canonical website is [haiosymposium.com](https://haiosymposium.com/). [www.haiosymposium.com](https://www.haiosymposium.com/) serves the same archive with the apex URL in page metadata; it does not redirect. The [workers.dev address](https://haio-symposium.linxule.workers.dev/) remains available as a fallback.
 
-Use an authenticated Wrangler 4 installation:
+Use a current Node.js LTS with the project-local Cloudflare CLI:
 
 ```sh
-wrangler whoami
+npm ci
+npx cf whoami
 npm run deploy
 ```
 
@@ -84,10 +85,10 @@ Deployment rebuilds, checks and uploads `dist/`, including any authorized fonts 
 
 These records have automatic TTLs. Null MX declares that the domain accepts no mail; SPF, empty DKIM and DMARC tell compliant receivers to reject unauthenticated mail claiming to come from this domain or its subdomains. No reporting mailbox is configured. The setup follows [Cloudflare's guidance for domains without email](https://www.cloudflare.com/learning/dns/dns-records/protect-domains-without-email/) and [GOV.UK's null MX guidance](https://www.gov.uk/guidance/protect-domains-that-dont-send-email).
 
-These email records are managed in Cloudflare DNS, separately from `wrangler.jsonc`. Before enabling email, replace null MX with the provider's MX records, authorize legitimate senders in SPF, publish the provider's DKIM selectors, and review DMARC for the intended sending domains. Preserve the website's Worker records when changing email settings.
+These email records are managed in Cloudflare DNS, separately from `cloudflare.config.ts`. Before enabling email, replace null MX with the provider's MX records, authorize legitimate senders in SPF, publish the provider's DKIM selectors, and review DMARC for the intended sending domains. Preserve the website's Worker records when changing email settings.
 
 ## Release and validation
 
-`v1.0.0` is the sole archive release. The website, custom-domain configuration and maintenance documentation are consolidated into one commit shared by `main` and the release tag. GitHub hosts source; Cloudflare serves the built website.
+`v1.0.0` is the sole archive release. The website, custom-domain configuration and maintenance documentation are consolidated into the original release commit; later tooling changes do not alter the event content. GitHub hosts source; Cloudflare serves the built website.
 
 `npm run check` verifies local assets, unique IDs, anchors, event counts, session timing continuity, generated text/JSON parity and crawler permissions. It also confirms that no signup embed, form or browser script has appeared. Desktop and mobile layouts were visually reviewed, with no horizontal overflow at 320, 390, 768, 1001, 1100 and 1440 pixels. External profile and paper links preserve the supplied event source; their ongoing availability is not guaranteed by the checks.
